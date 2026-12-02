@@ -1,0 +1,30 @@
+# K: NOT ENCRYPTED YET. Put your OutingSplit login in place of the two
+# placeholders, then encrypt before committing:
+#   sops --encrypt --in-place apps/volleyball/volleyball-outing.sops.yaml
+# (later edits: `sops apps/volleyball/volleyball-outing.sops.yaml`)
+apiVersion: isindir.github.com/v1alpha3
+kind: SopsSecret
+metadata:
+    name: volleyball-outing
+    namespace: cricket
+spec:
+    secretTemplates:
+        - name: volleyball-outing
+          stringData:
+            email: ENC[AES256_GCM,data:85nNleLU3hJ9Y5Bwn7HNmnjDcKol8A==,iv:wW/4uJ2YWQo2/ZGazbGu+lhi/8yc333a+5EVuifLw14=,tag:TDyArfwBjALXhyhfhz/iRA==,type:str]
+            password: ENC[AES256_GCM,data:OSBLmb/MG0F9fN/17yX7HZuTpts=,iv:0hOHLIdH7jMmidnb3x6zfaoMg6Z7IyugSnhWZ4i6unA=,tag:GddQ33pfhahAbDK5QxtRKA==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBpbDJGME9EWExxRFlTVWhz
+            enl1UEo1UUhiTElHSERhUzdKZzZrdWtTSVhRClFhSTJ0eGpoN2k3ZUNYd2diK01y
+            WURwb1JXeGIwN3M1WnZHbk9ITlU3S1kKLS0tIDQ2YlhkaERQODFEMVJidFNHUmNG
+            emJGRjVDUlJHWHlFMS9GWnlYVlhCUnMKbbxfrSOrJZQFfsMlKptN+f8RUKFofJIz
+            kley1R509v66eRFDcSaO+x/Uzx0Sfp2uOISlSEMkHPQrV2HCa4bzdQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1tmzhe2zxesm02xf06al2hgml6tg5srw5ljr8ag9zm223jdswkgvq945ua9
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-02T02:12:24Z"
+    mac: ENC[AES256_GCM,data:TfaSslfCGrlVqYdEBOmMB7C3vllYXbBf634zlUDERl/sPyUFkr39LZWLENQRcfiQngdLfQV+GYJEQscINNP82O2mqnfTVwAIdw05JJUtgRycyRwoKyjGG1Ij2QUCCCHA7z4MnO5BcsU7DPBqUdTAPaJlqzSAVqmB0Vd5PQVigyc=,iv:NblDuF7hn2yVaI7o/M3mG3On8n+86CfyGndzh4+qL8o=,tag:3NCdEWEh7LaX1Kw7AyufeA==,type:str]
+    version: 3.13.3

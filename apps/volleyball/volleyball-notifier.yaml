@@ -1,0 +1,128 @@
+# Volleyball notifier: same image as cricket/tennis (github.com/karthick4158/sports_alerts)
+# run with SPORT=volleyball. Every 15 min it logs in to the OutingSplit app with
+# K's own account (read-only), reads the volleyball group's upcoming games and
+# sends Telegram messages when a vote count changes, plus a summary every 2 h.
+# Lives in the cricket namespace so it reuses the cricket-telegram and ghcr-pull
+# secrets from apps/cricket; only the app login is new (volleyball-outing).
+# Outbound HTTPS only (nodeapi-sepia.vercel.app, api.telegram.org).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: volleyball-data
+  namespace: cricket
+spec:
+  accessModes: [ReadWriteOnce]
+  # No storageClassName: uses the default (local-path).
+  resources:
+    requests:
+      storage: 64Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: volleyball-notifier
+  namespace: cricket
+  labels:
+    app: volleyball-notifier
+spec:
+  replicas: 1
+  # RWO volume, and two copies would send every alert twice.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: volleyball-notifier
+  template:
+    metadata:
+      labels:
+        app: volleyball-notifier
+    spec:
+      # Reuses the cricket namespace's ghcr-pull secret (apps/cricket).
+      imagePullSecrets:
+        - name: ghcr-pull
+      securityContext:
+        fsGroup: 1000
+      containers:
+        - name: notifier
+          # Pinned to the commit tag pushed by the GitHub Action (sha-<short>).
+          # TODO: set to the sha tag of the commit that adds SPORT=volleyball.
+          image: ghcr.io/karthick4158/sports_alerts:sha-REPLACE_ME
+          envFrom:
+            - configMapRef:
+                name: volleyball-notifier-env  # generated in kustomization.yaml
+          env:
+            # Same bot and chat as cricket: reuses the cricket-telegram secret.
+            - name: TELEGRAM_BOT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: cricket-telegram
+                  key: bot-token
+            - name: TELEGRAM_CHAT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: cricket-telegram
+                  key: chat-id
+            # OutingSplit login (volleyball-outing.sops.yaml).
+            - name: OUTING_EMAIL
+              valueFrom:
+                secretKeyRef:
+                  name: volleyball-outing
+                  key: email
+            - name: OUTING_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: volleyball-outing
+                  key: password
+            # For WhatsApp later: add callmebot-phone / callmebot-apikey to
+            # volleyball-outing, set NOTIFY_CHANNEL=whatsapp in kustomization.yaml
+            # and uncomment these.
+            # - name: CALLMEBOT_PHONE
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: volleyball-outing
+            #       key: callmebot-phone
+            # - name: CALLMEBOT_APIKEY
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: volleyball-outing
+            #       key: callmebot-apikey
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+          # Same check as the image's HEALTHCHECK: the main loop touches
+          # /data/heartbeat at least once a minute.
+          livenessProbe:
+            exec:
+              command:
+                - python
+                - -c
+                - "import os,sys,time; sys.exit(0 if time.time()-os.path.getmtime('/data/heartbeat')<900 else 1)"
+            initialDelaySeconds: 60
+            periodSeconds: 60
+            timeoutSeconds: 5
+            failureThreshold: 3
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 20m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: volleyball-data
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi

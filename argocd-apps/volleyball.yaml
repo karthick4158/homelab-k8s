@@ -1,0 +1,19 @@
+# Volleyball poll-count notifier (apps/volleyball), in the cricket namespace.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: volleyball
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:karthick4158/homelab-k8s.git
+    targetRevision: main
+    path: apps/volleyball
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cricket
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
