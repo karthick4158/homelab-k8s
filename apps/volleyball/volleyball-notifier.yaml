@@ -45,7 +45,7 @@ spec:
       containers:
         - name: notifier
           # Pinned to the commit tag pushed by the GitHub Action (sha-<short>).
-          image: ghcr.io/karthick4158/sports_alerts:sha-0a42a5f
+          image: ghcr.io/karthick4158/sports_alerts:sha-b09fa79
           envFrom:
             - configMapRef:
                 name: volleyball-notifier-env  # generated in kustomization.yaml
