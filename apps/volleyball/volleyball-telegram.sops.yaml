@@ -12,7 +12,7 @@ spec:
         - name: volleyball-telegram
           stringData:
             bot-token: ENC[AES256_GCM,data:CEvm1jWx9zdQ0DMx5IQ4lsrBATBXwMXUTsP9N5ujLnVVfr/iWCTmJ9qlm5NO/A==,iv:plvBt984rwUppip+4i7ho1XQtHgengTrFYfAEVgnPvY=,tag:U9BISzMX1ojY6rByZcQ//g==,type:str]
-            chat-id: ENC[AES256_GCM,data:DuQT8DcH7CCODA==,iv:mK2/9cuCz7qRPLApKuTWlIc6pILMmPPb71r0DDSA+gc=,tag:0fikZPYBl0WLsVH131sdWw==,type:int]
+            chat-id: ENC[AES256_GCM,data:ZIJWJOZzTf6m+Q==,iv:JXfU3bbGxzUHksNGfEvHDWCvg989vGhMCyd9UuSPv8g=,tag:L+6oyeCj9nl9EKjSuIXmBQ==,type:str]
 sops:
     age:
         - enc: |
@@ -25,6 +25,6 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1tmzhe2zxesm02xf06al2hgml6tg5srw5ljr8ag9zm223jdswkgvq945ua9
     encrypted_regex: ^(data|stringData)$
-    lastmodified: "2026-12-02T17:37:53Z"
-    mac: ENC[AES256_GCM,data:BWCjyUWImfpliHL8HMG8oINPsF9Vx5BD/7Ismrlgsn+v0a1pB7YqMHzlJE5s9j1f8GBiCwL9PzL3nPT1UbARHaiZSIO5AQxXkkWizMBYrPO/OmOgOEh/i2CwteGlfxE+A7HwnIK01CM2/8urzctoeobRapql9uC1LDAHKcHBQIo=,iv:IxzLyTpOW+7PtTDBXdKQWTafLgK+1OeKNMgKqltXc08=,tag:C40MMbTKeQe6yj6wOfTIOA==,type:str]
+    lastmodified: "2026-12-02T17:39:34Z"
+    mac: ENC[AES256_GCM,data:cgjBB++0b5MJ31VjvccWQMQDH2riPAx3g3RbAClyHtnpUZO4HMyqkAQwyQhbb09HXHqY5w3p8OrBKygdRAjQaxvRM7eRbGPvwPq1eS1s8juRnJ8h8gOq79zPeWfrlIcq1+Dvfw6gYpGENSc0tYhj+pn+LqfEuE2J5Hc5L7i3SN0=,iv:EYuu8JYW080iASJBcLd1NQ/K5kobPbBF/UXHWTgAzq8=,tag:PAoh4nNEvpwGd3g2cDvYjA==,type:str]
     version: 3.13.3
