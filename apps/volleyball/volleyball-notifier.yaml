@@ -45,8 +45,7 @@ spec:
       containers:
         - name: notifier
           # Pinned to the commit tag pushed by the GitHub Action (sha-<short>).
-          # TODO: set to the sha tag of the commit that adds SPORT=volleyball.
-          image: ghcr.io/karthick4158/sports_alerts:sha-REPLACE_ME
+          image: ghcr.io/karthick4158/sports_alerts:sha-f469e82
           envFrom:
             - configMapRef:
                 name: volleyball-notifier-env  # generated in kustomization.yaml
