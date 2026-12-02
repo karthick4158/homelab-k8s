@@ -47,7 +47,7 @@ spec:
       containers:
         - name: notifier
           # Pinned to the commit tag pushed by the GitHub Action (sha-<short>).
-          image: ghcr.io/karthick4158/sports_alerts:sha-05cb37a
+          image: ghcr.io/karthick4158/sports_alerts:sha-8e11998
           ports:
             - name: status
               containerPort: 8099
