@@ -11,8 +11,8 @@ spec:
     secretTemplates:
         - name: volleyball-telegram
           stringData:
-            bot-token: ENC[AES256_GCM,data:bRIbyIznnlXvvNDm70au6pd2ckzFjWscOmIL0C4=,iv:NAz8vK6OlQdsQVztzYPtCDfkC1f1xkddGi/cs0ypyjk=,tag:dlnnRRR2mCKIZF5exrVJrQ==,type:str]
-            chat-id: ENC[AES256_GCM,data:5hBCtiKE6qqHRYpxvqqIbeMYkB/t,iv:wYCD8BZvPVDhKnALh0n2dh2Dw7sH4VPKOTGMdjYoaTs=,tag:xRWuXOyjvyWaAG207Ln8Mw==,type:str]
+            bot-token: 9147753687:AAEvW6A2PEeaZ5tBsMwMuTQLsP7Pukcz98w
+            chat-id: 1118589603
 sops:
     age:
         - enc: |
