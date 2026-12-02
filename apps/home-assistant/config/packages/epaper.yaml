@@ -27,8 +27,32 @@
 #                 "P|partnership", "W|last wicket", "Z|recent balls" (last 2 overs,
 #                 balls space-separated, overs separated by "/": 0 1 4 6 W wd 1nb 4lb 2b)
 #   sensor.epaper_news      state = headline count; text = up to 6 headlines, one per line
+#   sensor.epaper_volleyball  state = on (a game today or tomorrow) / off; the display shows a
+#                             full-screen volleyball page in its rotation while on
+#       head:     "title|day · time|count|needed|status", e.g. "HF Practice|Tomorrow · 9:00 PM|4|12|need 8 more"
+#                 (the next game that hasn't started, else the one being played)
+#       players:  "1. Karan" per line, guests as their own rows ("2. Karthick's Guest - 1")
+#       dropped:  "Ravi, Sam" (voted, then removed their vote) or empty
+#       other:    the other watched game in one line, or empty
 # Inputs: weather.home, sun.sun, sports.yaml (tennis sensors, sensor.sports_cricket_status),
-# NPR top stories RSS (rest_command below, every 30 minutes).
+# NPR top stories RSS (rest_command below, every 30 minutes), the volleyball notifier's
+# /status JSON (apps/volleyball, in-cluster only, every 60 s).
+
+rest:
+  - resource: http://volleyball-status.cricket.svc.cluster.local:8099/status
+    scan_interval: 60
+    timeout: 10
+    sensor:
+      - name: Volleyball status
+        unique_id: volleyball_status
+        icon: mdi:volleyball
+        value_template: >-
+          {{ ((value_json.summary if value_json is defined and value_json is mapping
+               else none) or '') | string | truncate(250, true, '…') }}
+        json_attributes:
+          - updated
+          - active
+          - games
 
 rest_command:
   # ESPN's public (unofficial, undocumented) cricket feed, the same family as the tennis one in
@@ -434,3 +458,48 @@ template:
         attributes:
           text: >-
             {{ epaper_headlines | join('\n') if epaper_headlines else 'Headlines unavailable' }}
+
+  # Volleyball poll for the e-paper display: reformats sensor.volleyball_status.
+  - sensor:
+      - name: Epaper volleyball
+        unique_id: epaper_volleyball
+        icon: mdi:volleyball
+        state: >-
+          {%- set e = 'sensor.volleyball_status' -%}
+          {{ 'on' if states(e) not in ['unavailable', 'unknown']
+                     and state_attr(e, 'active') is true
+                     and (state_attr(e, 'games') or []) | count > 0 else 'off' }}
+        attributes:
+          head: >-
+            {%- set gs = state_attr('sensor.volleyball_status', 'games') or [] -%}
+            {%- set up = gs | rejectattr('started') | list -%}
+            {%- set g = (up or gs) | first | default(none) -%}
+            {%- if g is mapping -%}
+              {%- set left = g.needed | int(12) - g.total | int(0) -%}
+              {{ g.title | replace('|', '/') }}|{{ g.day }} · {{ g.time }}|{{ g.total }}|{{ g.needed }}|{{
+                 'Game on' if left <= 0 else 'need ' ~ left ~ ' more' }}
+            {%- endif -%}
+          players: >-
+            {%- set gs = state_attr('sensor.volleyball_status', 'games') or [] -%}
+            {%- set up = gs | rejectattr('started') | list -%}
+            {%- set g = (up or gs) | first | default(none) -%}
+            {%- set ns = namespace(l=[]) -%}
+            {%- if g is mapping -%}
+              {%- for p in g.players | default([]) -%}
+                {%- set ns.l = ns.l + [loop.index ~ '. ' ~ p] -%}
+              {%- endfor -%}
+            {%- endif -%}
+            {{ ns.l | join('\n') }}
+          dropped: >-
+            {%- set gs = state_attr('sensor.volleyball_status', 'games') or [] -%}
+            {%- set up = gs | rejectattr('started') | list -%}
+            {%- set g = (up or gs) | first | default(none) -%}
+            {{ (g.dropped | default([])) | join(', ') if g is mapping else '' }}
+          other: >-
+            {%- set gs = state_attr('sensor.volleyball_status', 'games') or [] -%}
+            {%- set up = gs | rejectattr('started') | list -%}
+            {%- set g = (up or gs) | first | default(none) -%}
+            {%- set rest = gs | reject('eq', g) | list if g is mapping else [] -%}
+            {%- set o = rest | first | default(none) -%}
+            {{ ('Also: ' ~ o.title ~ ' · ' ~ o.day ~ ' ' ~ o.time ~ ' · ' ~ o.total ~ '/' ~ o.needed)
+               if o is mapping else '' }}

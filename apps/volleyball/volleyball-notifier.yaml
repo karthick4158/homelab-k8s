@@ -4,7 +4,9 @@
 # sends Telegram messages when a vote count changes, plus a summary every 2 h.
 # Lives in the cricket namespace so it reuses the cricket-telegram and ghcr-pull
 # secrets from apps/cricket; only the app login is new (volleyball-outing).
-# Outbound HTTPS only (nodeapi-sepia.vercel.app, api.telegram.org).
+# Outbound HTTPS (nodeapi-sepia.vercel.app, api.telegram.org).
+# Inbound: read-only GET /status JSON (and /healthz) on port 8099, in-cluster only via the
+# volleyball-status ClusterIP Service below. Home Assistant reads it for the e-paper display.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -45,7 +47,10 @@ spec:
       containers:
         - name: notifier
           # Pinned to the commit tag pushed by the GitHub Action (sha-<short>).
-          image: ghcr.io/karthick4158/sports_alerts:sha-6508b15
+          image: ghcr.io/karthick4158/sports_alerts:sha-05cb37a
+          ports:
+            - name: status
+              containerPort: 8099
           envFrom:
             - configMapRef:
                 name: volleyball-notifier-env  # generated in kustomization.yaml
@@ -125,3 +130,21 @@ spec:
         - name: tmp
           emptyDir:
             sizeLimit: 64Mi
+---
+# In-cluster only (no NodePort, no HTTPRoute): Home Assistant polls
+# http://volleyball-status.cricket.svc.cluster.local:8099/status every 60 s.
+apiVersion: v1
+kind: Service
+metadata:
+  name: volleyball-status
+  namespace: cricket
+  labels:
+    app: volleyball-notifier
+spec:
+  type: ClusterIP
+  selector:
+    app: volleyball-notifier
+  ports:
+    - name: status
+      port: 8099
+      targetPort: status
