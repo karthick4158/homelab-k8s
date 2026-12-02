@@ -1,4 +1,4 @@
-# K: NOT ENCRYPTED YET. Put the Volleyball Bot's token and your chat id in place
+# K: NOT ENCRYPTED YET (reset after the token was committed in plain text). Put the Volleyball Bot's token and your chat id in place
 # of the two placeholders, then encrypt before committing:
 #   sops --encrypt --in-place apps/volleyball/volleyball-telegram.sops.yaml
 # (later edits: `sops apps/volleyball/volleyball-telegram.sops.yaml`)
@@ -11,20 +11,20 @@ spec:
     secretTemplates:
         - name: volleyball-telegram
           stringData:
-            bot-token: 9147753687:AAEvW6A2PEeaZ5tBsMwMuTQLsP7Pukcz98w
-            chat-id: 1118589603
+            bot-token: ENC[AES256_GCM,data:CEvm1jWx9zdQ0DMx5IQ4lsrBATBXwMXUTsP9N5ujLnVVfr/iWCTmJ9qlm5NO/A==,iv:plvBt984rwUppip+4i7ho1XQtHgengTrFYfAEVgnPvY=,tag:U9BISzMX1ojY6rByZcQ//g==,type:str]
+            chat-id: ENC[AES256_GCM,data:DuQT8DcH7CCODA==,iv:mK2/9cuCz7qRPLApKuTWlIc6pILMmPPb71r0DDSA+gc=,tag:0fikZPYBl0WLsVH131sdWw==,type:int]
 sops:
     age:
         - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
-            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSA1OFFkYkQ3TEw3L0EvK2dT
-            WUxCcUdCY0xjN0NzcVR4NXlZUmZMdVFzT2pBCnJMQ0MzRjc0S3JUSVVwb2ZrQ3Zj
-            SE9YWVBSUnlucUJQYmFNR2FXcENVMkEKLS0tIGNxWVRDVUdwOCt4WkdxbjMxSlRE
-            OVlrUVpYamZUUFVUUjlGbndwTW1qQU0KOwfALs6iWSM5dVSmij+JqjFICZ1YMxFI
-            pjUrEYEHwTz1MpW8vI9nfHaJy6k9K+pS2YGFtpq7TzsKVZx2FOGfAg==
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSA3UDJqQTMzd2F0T3FKd3RC
+            YXVrazI5UlFzNnJRZHVpMXJhSHlublZDL1IwCnNBeXk4OEFqY0pHWVBpcEtZTVln
+            WktBeUFjeTZ2ZUM5WUkxam5yRm14a0kKLS0tIGVzOCtId2U3RkhZc0JRV0ZNSkJu
+            RTdDUVhGTzQxc1c5SytqU2EvdE9aSjgKWt+Dt9Vt3eSyVMcF5VL1LAfxFaHuecJA
+            c/Ro9kMwetPJghnIxUYXxt+reQnz5NTFyN2O7Px5KFr1ttycTRBEyQ==
             -----END AGE ENCRYPTED FILE-----
           recipient: age1tmzhe2zxesm02xf06al2hgml6tg5srw5ljr8ag9zm223jdswkgvq945ua9
     encrypted_regex: ^(data|stringData)$
-    lastmodified: "2026-12-02T17:28:12Z"
-    mac: ENC[AES256_GCM,data:VEo9Es1W02/ghHxXS35NYClqvzbo/DxTRPmn7HCC43fkjY59oBlVbPDgWpfnrNTW8MuDxYHzlw3FxZ7tjA6K8HIvQRj53aSbwD9orH8JLwHJ1KQR/R0KCdDtgboVqml1RE6T0pW16YOoRSvx7cgLI3c190Jwkzgk0iUdDmLzkrE=,iv:B1VxwQ6CYZtMbVUldRMiU3byoSXcVucuhYdSvmKe2iQ=,tag:146Z7qFZ8y3ZJYnpoUrBzA==,type:str]
+    lastmodified: "2026-12-02T17:37:53Z"
+    mac: ENC[AES256_GCM,data:BWCjyUWImfpliHL8HMG8oINPsF9Vx5BD/7Ismrlgsn+v0a1pB7YqMHzlJE5s9j1f8GBiCwL9PzL3nPT1UbARHaiZSIO5AQxXkkWizMBYrPO/OmOgOEh/i2CwteGlfxE+A7HwnIK01CM2/8urzctoeobRapql9uC1LDAHKcHBQIo=,iv:IxzLyTpOW+7PtTDBXdKQWTafLgK+1OeKNMgKqltXc08=,tag:C40MMbTKeQe6yj6wOfTIOA==,type:str]
     version: 3.13.3
