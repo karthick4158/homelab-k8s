@@ -1,0 +1,30 @@
+# K: NOT ENCRYPTED YET. Put the Volleyball Bot's token and your chat id in place
+# of the two placeholders, then encrypt before committing:
+#   sops --encrypt --in-place apps/volleyball/volleyball-telegram.sops.yaml
+# (later edits: `sops apps/volleyball/volleyball-telegram.sops.yaml`)
+apiVersion: isindir.github.com/v1alpha3
+kind: SopsSecret
+metadata:
+    name: volleyball-telegram
+    namespace: cricket
+spec:
+    secretTemplates:
+        - name: volleyball-telegram
+          stringData:
+            bot-token: ENC[AES256_GCM,data:bRIbyIznnlXvvNDm70au6pd2ckzFjWscOmIL0C4=,iv:NAz8vK6OlQdsQVztzYPtCDfkC1f1xkddGi/cs0ypyjk=,tag:dlnnRRR2mCKIZF5exrVJrQ==,type:str]
+            chat-id: ENC[AES256_GCM,data:5hBCtiKE6qqHRYpxvqqIbeMYkB/t,iv:wYCD8BZvPVDhKnALh0n2dh2Dw7sH4VPKOTGMdjYoaTs=,tag:xRWuXOyjvyWaAG207Ln8Mw==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSA1OFFkYkQ3TEw3L0EvK2dT
+            WUxCcUdCY0xjN0NzcVR4NXlZUmZMdVFzT2pBCnJMQ0MzRjc0S3JUSVVwb2ZrQ3Zj
+            SE9YWVBSUnlucUJQYmFNR2FXcENVMkEKLS0tIGNxWVRDVUdwOCt4WkdxbjMxSlRE
+            OVlrUVpYamZUUFVUUjlGbndwTW1qQU0KOwfALs6iWSM5dVSmij+JqjFICZ1YMxFI
+            pjUrEYEHwTz1MpW8vI9nfHaJy6k9K+pS2YGFtpq7TzsKVZx2FOGfAg==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1tmzhe2zxesm02xf06al2hgml6tg5srw5ljr8ag9zm223jdswkgvq945ua9
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-02T17:28:12Z"
+    mac: ENC[AES256_GCM,data:VEo9Es1W02/ghHxXS35NYClqvzbo/DxTRPmn7HCC43fkjY59oBlVbPDgWpfnrNTW8MuDxYHzlw3FxZ7tjA6K8HIvQRj53aSbwD9orH8JLwHJ1KQR/R0KCdDtgboVqml1RE6T0pW16YOoRSvx7cgLI3c190Jwkzgk0iUdDmLzkrE=,iv:B1VxwQ6CYZtMbVUldRMiU3byoSXcVucuhYdSvmKe2iQ=,tag:146Z7qFZ8y3ZJYnpoUrBzA==,type:str]
+    version: 3.13.3

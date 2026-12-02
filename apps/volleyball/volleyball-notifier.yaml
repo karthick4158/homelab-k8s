@@ -1,9 +1,11 @@
 # Volleyball notifier: same image as cricket/tennis (github.com/karthick4158/sports_alerts)
 # run with SPORT=volleyball. Every 15 min it logs in to the OutingSplit app with
-# K's own account (read-only), reads the volleyball group's upcoming games and
-# sends Telegram messages when a vote count changes, plus a summary every 2 h.
-# Lives in the cricket namespace so it reuses the cricket-telegram and ghcr-pull
-# secrets from apps/cricket; only the app login is new (volleyball-outing).
+# K's own account, reads the volleyball group's upcoming games and sends
+# Telegram messages when a vote count changes, plus a summary every 2 h. The
+# In/Out/Guest buttons in Telegram vote as K in the app.
+# Lives in the cricket namespace so it reuses the ghcr-pull secret from
+# apps/cricket; own secrets: volleyball-outing (app login) and
+# volleyball-telegram (the Volleyball Bot).
 # Outbound HTTPS (nodeapi-sepia.vercel.app, api.telegram.org).
 # Inbound: read-only GET /status JSON (and /healthz) on port 8099, in-cluster only via the
 # volleyball-status ClusterIP Service below. Home Assistant reads it for the e-paper display.
@@ -47,7 +49,7 @@ spec:
       containers:
         - name: notifier
           # Pinned to the commit tag pushed by the GitHub Action (sha-<short>).
-          image: ghcr.io/karthick4158/sports_alerts:sha-8e11998
+          image: ghcr.io/karthick4158/sports_alerts:sha-6c4a0cd
           ports:
             - name: status
               containerPort: 8099
@@ -55,16 +57,16 @@ spec:
             - configMapRef:
                 name: volleyball-notifier-env  # generated in kustomization.yaml
           env:
-            # Same bot and chat as cricket: reuses the cricket-telegram secret.
+            # The Volleyball Bot (its own bot; secret volleyball-telegram).
             - name: TELEGRAM_BOT_TOKEN
               valueFrom:
                 secretKeyRef:
-                  name: cricket-telegram
+                  name: volleyball-telegram
                   key: bot-token
             - name: TELEGRAM_CHAT_ID
               valueFrom:
                 secretKeyRef:
-                  name: cricket-telegram
+                  name: volleyball-telegram
                   key: chat-id
             # OutingSplit login (volleyball-outing.sops.yaml).
             - name: OUTING_EMAIL
