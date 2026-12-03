@@ -22,8 +22,8 @@ configMapGenerator:
       - STATE_PATH=/data/volleyball_state.json
       - VOLLEYBALL_GROUP=Friendly Warriors
       - VOLLEYBALL_NEEDED=12
-      - VOLLEYBALL_POLL_SECONDS=900
-      - VOLLEYBALL_SUMMARY_MINUTES=120
+      - VOLLEYBALL_POLL_SECONDS=300
+      - VOLLEYBALL_SUMMARY_MINUTES=0
       - VOLLEYBALL_SUMMARY_WINDOW=07:00-22:00
       - NOTIFY_CHANNEL=telegram
       - LOG_LEVEL=INFO
