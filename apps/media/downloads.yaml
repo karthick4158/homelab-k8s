@@ -30,6 +30,11 @@ spec:
       labels:
         app: downloads
     spec:
+      # No Docker-style service-link env vars: the holyarrs Service would
+      # inject HOLYARRS_PORT=tcp://<ip>:6262, which Holyarrs reads as its own
+      # port setting and refuses to start. Nothing in this pod uses them
+      # (apps reach each other on localhost, other Services via DNS).
+      enableServiceLinks: false
       initContainers:
         # Every start: Git owns Transmission's download folders. If
         # settings.json is missing it is seeded from the image defaults;
