@@ -175,7 +175,7 @@ kubeadm init --pod-network-cidr=10.244.0.0/16 \
 
 ## Media downloads (VPN)
 
-- `apps/media/downloads.yaml`: one pod with qBittorrent, Transmission, Radarr, Sonarr, Bazarr and Seerr
+- `apps/media/downloads.yaml`: one pod with qBittorrent, Transmission, Radarr, Sonarr, Bazarr, Holyarrs and Seerr
   behind one gluetun VPN sidecar (`components/gluetun`). Each app has its own config PVC, Service
   and HTTPRoute in its own file. Web UI ports must be listed in `FIREWALL_INPUT_PORTS`
   (`apps/media/kustomization.yaml`, now `8080,7878,8989,5055,9091,9999`).
@@ -290,23 +290,24 @@ kubeadm init --pod-network-cidr=10.244.0.0/16 \
 
 ## Holyarrs (trial)
 
-- Media manager at https://holyarrs.homelab.lan (`holyarrs/holyarrs`, pinned tag, `apps/holyarrs/`,
-  Argo app `argocd-apps/holyarrs.yaml`, card in the Homepage "Tools" group), namespace `holyarrs`.
-  Runs alongside Sonarr/Radarr/Prowlarr in `apps/media`, which it does not touch. One replica,
-  `Recreate`, PUID 1000 / PGID 100 / UMASK 002 like the arr containers.
+- Media manager at https://holyarrs.homelab.lan (`holyarrs/holyarrs:1.3.27`, pinned tag), card in
+  the Homepage "Tools" group. It runs as the `holyarrs` container in the shared VPN pod
+  (`apps/media/downloads.yaml`, namespace `media`, no namespace or Argo app of its own); config
+  PVC, Service and HTTPRoute are in `apps/media/holyarrs.yaml`, and its web UI port 6262 is listed
+  in `FIREWALL_INPUT_PORTS`. PUID 1000 / PGID 100 / UMASK 002 like the arr containers.
+- Adding (or changing) it changes the downloads pod template, so the whole `downloads` pod
+  (qBittorrent, Transmission, the arrs, Seerr, gluetun) restarts once when Argo syncs.
 - No default password: the first visitor becomes the owner, so open the UI right after Argo syncs.
 - `/config` (PVC `holyarrs-config`, 1Gi, local-path; Holyarrs refuses NFS for it) holds the
   databases and `holyarrs.key`. Its own backups exclude that key: save it with Settings > Backups >
   "Download key kit".
-- `/data` is the OMV library through a second static PV `omv-media-library-holyarrs` (same NFS
-  share, `Retain`, claimRef to PVC `library` in `holyarrs`), the same path as in the downloads pod.
-  Folders are picked in the setup wizard.
-- Connect the existing apps through their Services in the `media` namespace (the `gluetun` Service
-  only exposes the gluetun control port 8000): qBittorrent `http://qbittorrent.media.svc.cluster.local:8080`,
-  Prowlarr `:9696`, Sonarr `:8989`, Radarr `:7878` (same `<name>.media.svc.cluster.local` pattern).
-  qBittorrent may need its Web UI host-header validation relaxed (or the Service name allowed).
-- Metadata comes from the author's service (api.holyarrs.com), so it needs outbound internet;
-  Settings > Metadata can switch it off.
+- `/data` is the existing OMV `library` volume, the same path as the other containers, so paths
+  line up with qBittorrent and Radarr/Sonarr. Folders are picked in the setup wizard.
+- Connect the other apps on localhost (same pod): qBittorrent `http://localhost:8080`, Sonarr
+  `localhost:8989`, Radarr `localhost:7878`, Prowlarr `localhost:9696`.
+- All its traffic goes through gluetun, including metadata from the author's service
+  (api.holyarrs.com); Settings > Metadata can switch that off. If the VPN is down, Holyarrs has no
+  internet (kill switch).
 
 ## ESPHome
 

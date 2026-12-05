@@ -1,4 +1,4 @@
-# qBittorrent, Transmission, Radarr, Sonarr, Bazarr and Seerr in one pod, so they all
+# qBittorrent, Transmission, Radarr, Sonarr, Bazarr, Holyarrs and Seerr in one pod, so they all
 # share the gluetun VPN sidecar (components/gluetun): one VPN connection, one
 # kill switch. Each app keeps its own config volume, Service and hostname (see
 # qbittorrent.yaml, transmission.yaml, radarr.yaml, sonarr.yaml, seerr.yaml);
@@ -323,6 +323,66 @@ spec:
             limits:
               memory: 512Mi
 
+        # Holyarrs (media manager, trial), holyarrs.yaml. In this pod so its
+        # traffic (metadata from api.holyarrs.com, indexers, download clients)
+        # goes through gluetun; it reaches qBittorrent (8080), Sonarr (8989),
+        # Radarr (7878) and Prowlarr (9696) on localhost. No default password:
+        # the first visitor becomes the owner. /config must be local disk
+        # (Holyarrs refuses NFS for it); holyarrs.key is not in its own backups,
+        # save it via Settings > Backups > "Download key kit". Starts as root,
+        # gives /config to PUID:PGID and drops to that user (needs the default
+        # CHOWN/DAC_OVERRIDE/SETUID/SETGID capabilities). The image has no
+        # shell: probes are HTTP only.
+        - name: holyarrs
+          image: holyarrs/holyarrs:1.3.27
+          env:
+            # Same user/group as the other apps (see above).
+            - name: PUID
+              value: "1000"
+            - name: PGID
+              value: "100"
+            - name: UMASK
+              value: "002"
+            - name: TZ
+              value: America/Chicago
+            # Only IPs and localhost are accepted by default ("Unknown host name").
+            - name: HOLYARRS_ALLOWED_HOSTS
+              value: holyarrs.homelab.lan
+          ports:
+            - name: holyarrs
+              containerPort: 6262
+          volumeMounts:
+            - name: holyarrs-config
+              mountPath: /config
+            - name: library
+              mountPath: /data
+          startupProbe:
+            httpGet:
+              path: /ping
+              port: holyarrs
+            periodSeconds: 10
+            failureThreshold: 30  # up to 5 min on first start
+          readinessProbe:
+            httpGet:
+              path: /readyz  # 503 while starting/updating
+              port: holyarrs
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /ping
+              port: holyarrs
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+
         # Syncs quality profiles and custom formats to Radarr/Sonarr (reached
         # on localhost:7878 / localhost:8989). Profilarr v2 (full rewrite; v1 is
         # unmaintained). Takes PUID/PGID/UMASK like the arr containers above.
@@ -488,6 +548,9 @@ spec:
         - name: bazarr-config
           persistentVolumeClaim:
             claimName: bazarr-config     # bazarr.yaml
+        - name: holyarrs-config
+          persistentVolumeClaim:
+            claimName: holyarrs-config   # holyarrs.yaml
 ---
 # Gluetun's control server, for the Homepage widget (public IP / country).
 apiVersion: v1
