@@ -187,6 +187,12 @@
         description: Passwords
         namespace: vaultwarden
         podSelector: app=vaultwarden
+    - Holyarrs:
+        icon: mdi-movie-open  # no holyarrs icon in dashboard-icons yet
+        href: https://holyarrs.homelab.lan
+        description: Media manager (trial)
+        namespace: holyarrs
+        podSelector: app=holyarrs
 
 - Network:
     - Pi-hole:

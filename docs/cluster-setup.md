@@ -288,6 +288,26 @@ kubeadm init --pod-network-cidr=10.244.0.0/16 \
 - Backup: `scripts/backup-vaultwarden.sh` (age-encrypted, newest 3 in `backups/vaultwarden/`);
   restore: `docs/restore-vaultwarden.md`.
 
+## Holyarrs (trial)
+
+- Media manager at https://holyarrs.homelab.lan (`holyarrs/holyarrs`, pinned tag, `apps/holyarrs/`,
+  Argo app `argocd-apps/holyarrs.yaml`, card in the Homepage "Tools" group), namespace `holyarrs`.
+  Runs alongside Sonarr/Radarr/Prowlarr in `apps/media`, which it does not touch. One replica,
+  `Recreate`, PUID 1000 / PGID 100 / UMASK 002 like the arr containers.
+- No default password: the first visitor becomes the owner, so open the UI right after Argo syncs.
+- `/config` (PVC `holyarrs-config`, 1Gi, local-path; Holyarrs refuses NFS for it) holds the
+  databases and `holyarrs.key`. Its own backups exclude that key: save it with Settings > Backups >
+  "Download key kit".
+- `/data` is the OMV library through a second static PV `omv-media-library-holyarrs` (same NFS
+  share, `Retain`, claimRef to PVC `library` in `holyarrs`), the same path as in the downloads pod.
+  Folders are picked in the setup wizard.
+- Connect the existing apps through their Services in the `media` namespace (the `gluetun` Service
+  only exposes the gluetun control port 8000): qBittorrent `http://qbittorrent.media.svc.cluster.local:8080`,
+  Prowlarr `:9696`, Sonarr `:8989`, Radarr `:7878` (same `<name>.media.svc.cluster.local` pattern).
+  qBittorrent may need its Web UI host-header validation relaxed (or the Service name allowed).
+- Metadata comes from the author's service (api.holyarrs.com), so it needs outbound internet;
+  Settings > Metadata can switch it off.
+
 ## ESPHome
 
 - Dashboard at esphome.homelab.lan (`apps/esphome/`, Argo app `argocd-apps/esphome.yaml`, card in
