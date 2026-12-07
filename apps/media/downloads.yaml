@@ -164,87 +164,89 @@ spec:
             limits:
               memory: 512Mi
 
-        - name: radarr
-          image: lscr.io/linuxserver/radarr:7.0.3.10918-ls329
-          env:
-            # Same user/group as qBittorrent (see above).
-            - name: PUID
-              value: "1000"
-            - name: PGID
-              value: "100"
-            - name: UMASK
-              value: "002"
-          ports:
-            - name: radarr
-              containerPort: 7878
-          volumeMounts:
-            - name: radarr-config
-              mountPath: /config
-            - name: library
-              mountPath: /data
-          readinessProbe:
-            tcpSocket:
-              port: radarr
-          startupProbe:
-            httpGet:
-              path: /ping
-              port: radarr
-            periodSeconds: 10
-            failureThreshold: 30
-          livenessProbe:
-            httpGet:
-              path: /ping
-              port: radarr
-            periodSeconds: 30
-            timeoutSeconds: 5
-            failureThreshold: 3
-          resources:
-            requests:
-              cpu: 100m
-              memory: 256Mi
-            limits:
-              memory: 1Gi
+        # PAUSED (uncomment this whole block to resume): radarr
+#         - name: radarr
+#           image: lscr.io/linuxserver/radarr:7.0.3.10918-ls329
+#           env:
+#             # Same user/group as qBittorrent (see above).
+#             - name: PUID
+#               value: "1000"
+#             - name: PGID
+#               value: "100"
+#             - name: UMASK
+#               value: "002"
+#           ports:
+#             - name: radarr
+#               containerPort: 7878
+#           volumeMounts:
+#             - name: radarr-config
+#               mountPath: /config
+#             - name: library
+#               mountPath: /data
+#           readinessProbe:
+#             tcpSocket:
+#               port: radarr
+#           startupProbe:
+#             httpGet:
+#               path: /ping
+#               port: radarr
+#             periodSeconds: 10
+#             failureThreshold: 30
+#           livenessProbe:
+#             httpGet:
+#               path: /ping
+#               port: radarr
+#             periodSeconds: 30
+#             timeoutSeconds: 5
+#             failureThreshold: 3
+#           resources:
+#             requests:
+#               cpu: 100m
+#               memory: 256Mi
+#             limits:
+#               memory: 1Gi
 
-        - name: sonarr
-          image: lscr.io/linuxserver/sonarr:4.0.20.3014-ls329
-          env:
-            # Same user/group as qBittorrent (see above).
-            - name: PUID
-              value: "1000"
-            - name: PGID
-              value: "100"
-            - name: UMASK
-              value: "002"
-          ports:
-            - name: sonarr
-              containerPort: 8989
-          volumeMounts:
-            - name: sonarr-config
-              mountPath: /config
-            - name: library
-              mountPath: /data
-          readinessProbe:
-            tcpSocket:
-              port: sonarr
-          startupProbe:
-            httpGet:
-              path: /ping
-              port: sonarr
-            periodSeconds: 10
-            failureThreshold: 30
-          livenessProbe:
-            httpGet:
-              path: /ping
-              port: sonarr
-            periodSeconds: 30
-            timeoutSeconds: 5
-            failureThreshold: 3
-          resources:
-            requests:
-              cpu: 100m
-              memory: 256Mi
-            limits:
-              memory: 1Gi
+        # PAUSED (uncomment this whole block to resume): sonarr
+#         - name: sonarr
+#           image: lscr.io/linuxserver/sonarr:4.0.20.3014-ls329
+#           env:
+#             # Same user/group as qBittorrent (see above).
+#             - name: PUID
+#               value: "1000"
+#             - name: PGID
+#               value: "100"
+#             - name: UMASK
+#               value: "002"
+#           ports:
+#             - name: sonarr
+#               containerPort: 8989
+#           volumeMounts:
+#             - name: sonarr-config
+#               mountPath: /config
+#             - name: library
+#               mountPath: /data
+#           readinessProbe:
+#             tcpSocket:
+#               port: sonarr
+#           startupProbe:
+#             httpGet:
+#               path: /ping
+#               port: sonarr
+#             periodSeconds: 10
+#             failureThreshold: 30
+#           livenessProbe:
+#             httpGet:
+#               path: /ping
+#               port: sonarr
+#             periodSeconds: 30
+#             timeoutSeconds: 5
+#             failureThreshold: 3
+#           resources:
+#             requests:
+#               cpu: 100m
+#               memory: 256Mi
+#             limits:
+#               memory: 1Gi
         
         - name: prowlarr
           image: lscr.io/linuxserver/prowlarr:3.1.0.5799-ls171
@@ -436,44 +438,45 @@ spec:
             limits:
               memory: 768Mi
 
-        - name: seerr
-          image: ghcr.io/seerr-team/seerr:v3.5.2
-          ports:
-            - name: seerr
-              containerPort: 5055
-          volumeMounts:
-            - name: seerr-config
-              mountPath: /app/config
-          securityContext:
-            runAsNonRoot: true
-            runAsUser: 1000
-            runAsGroup: 1000
-            allowPrivilegeEscalation: false
-            capabilities:
-              drop: [ALL]
-            seccompProfile:
-              type: RuntimeDefault
-          readinessProbe:
-            httpGet:
-              path: /api/v1/settings/public
-              port: seerr
-          startupProbe:
-            httpGet:
-              path: /api/v1/settings/public
-              port: seerr
-            periodSeconds: 10
-            failureThreshold: 30
-          livenessProbe:
-            httpGet:
-              path: /api/v1/settings/public
-              port: seerr
-            initialDelaySeconds: 30
-          resources:
-            requests:
-              cpu: 100m
-              memory: 256Mi
-            limits:
-              memory: 1Gi
+        # PAUSED (uncomment this whole block to resume): seerr
+#         - name: seerr
+#           image: ghcr.io/seerr-team/seerr:v3.5.2
+#           ports:
+#             - name: seerr
+#               containerPort: 5055
+#           volumeMounts:
+#             - name: seerr-config
+#               mountPath: /app/config
+#           securityContext:
+#             runAsNonRoot: true
+#             runAsUser: 1000
+#             runAsGroup: 1000
+#             allowPrivilegeEscalation: false
+#             capabilities:
+#               drop: [ALL]
+#             seccompProfile:
+#               type: RuntimeDefault
+#           readinessProbe:
+#             httpGet:
+#               path: /api/v1/settings/public
+#               port: seerr
+#           startupProbe:
+#             httpGet:
+#               path: /api/v1/settings/public
+#               port: seerr
+#             periodSeconds: 10
+#             failureThreshold: 30
+#           livenessProbe:
+#             httpGet:
+#               path: /api/v1/settings/public
+#               port: seerr
+#             initialDelaySeconds: 30
+#           resources:
+#             requests:
+#               cpu: 100m
+#               memory: 256Mi
+#             limits:
+#               memory: 1Gi
 
         # Sends the pod's public IP (the VPN exit, since it shares gluetun's
         # network) to Telegram at start and whenever it changes. Script is
