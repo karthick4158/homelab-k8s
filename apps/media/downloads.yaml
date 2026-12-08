@@ -341,7 +341,7 @@ spec:
         # CHOWN/DAC_OVERRIDE/SETUID/SETGID capabilities). The image has no
         # shell: probes are HTTP only.
         - name: holyarrs
-          image: holyarrs/holyarrs:1.3.28
+          image: holyarrs/holyarrs:1.3.32
           env:
             # Same user/group as the other apps (see above).
             - name: PUID
