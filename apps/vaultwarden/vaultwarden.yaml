@@ -32,7 +32,7 @@ spec:
     spec:
       containers:
         - name: vaultwarden
-          image: vaultwarden/server:1.37.5
+          image: vaultwarden/server:1.38.0
           ports:
             - name: http
               containerPort: 80
